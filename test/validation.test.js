@@ -45,3 +45,9 @@ const job=service.queueAudit(alice,project.id,'shared-key');
 assert.throws(()=>service.queueAudit(bob,bobProject.id,'shared-key'),status(409));
 assert.throws(()=>service.queueAudit(alice,other.id,'shared-key'),status(409));
 assert.equal(service.queueAudit(alice,project.id,'shared-key').id,job.id);});
+
+test('createProject rejects duplicate requirements and non-string or blank name/description',()=>{const{service,alice}=setup();
+assert.throws(()=>service.createProject(alice,{name:'n',description:'d',requirements:['API','API']}),/unique/);
+assert.throws(()=>service.createProject(alice,{name:{x:1},description:'d',requirements:['API']}),status(400));
+assert.throws(()=>service.createProject(alice,{name:'n',description:42,requirements:['API']}),status(400));
+assert.throws(()=>service.createProject(alice,{name:'   ',description:'d',requirements:['API']}),status(400));});
