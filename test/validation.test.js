@@ -38,3 +38,10 @@ assert.throws(()=>validateAnalysis(null),status(422));
 assert.throws(()=>validateAnalysis({summary:'s',risks:[1],next_actions:[]}),status(422));
 assert.throws(()=>validateAnalysis({summary:'s',risks:[],next_actions:[{}]}),status(422));
 const ok={summary:'s',risks:['r'],next_actions:['a']};assert.equal(validateAnalysis(ok),ok);});
+
+test('queueAudit key reused by another user or project is 409, not an empty response or the wrong job',()=>{const{service,alice,bob,project}=setup();
+const other=service.createProject(alice,{name:'Second',description:'d',requirements:['x']});const bobProject=service.createProject(bob,{name:'Bob',description:'d',requirements:['y']});
+const job=service.queueAudit(alice,project.id,'shared-key');
+assert.throws(()=>service.queueAudit(bob,bobProject.id,'shared-key'),status(409));
+assert.throws(()=>service.queueAudit(alice,other.id,'shared-key'),status(409));
+assert.equal(service.queueAudit(alice,project.id,'shared-key').id,job.id);});
