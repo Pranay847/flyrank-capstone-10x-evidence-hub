@@ -51,3 +51,7 @@ assert.throws(()=>service.createProject(alice,{name:'n',description:'d',requirem
 assert.throws(()=>service.createProject(alice,{name:{x:1},description:'d',requirements:['API']}),status(400));
 assert.throws(()=>service.createProject(alice,{name:'n',description:42,requirements:['API']}),status(400));
 assert.throws(()=>service.createProject(alice,{name:'   ',description:'d',requirements:['API']}),status(400));});
+
+test('addEvidence rejects non-string or blank proof without bumping the version',()=>{const{service,alice,project}=setup();
+for(const proof of[{url:'x'},['a'],42,true,'   '])assert.throws(()=>service.addEvidence(alice,project.id,{requirement_key:'API',kind:'log',proof}),status(400));
+assert.equal(service.project(alice,project.id).version,project.version);});
